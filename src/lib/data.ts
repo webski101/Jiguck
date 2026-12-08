@@ -22,7 +22,9 @@ export async function loadSnapshot(now = new Date()): Promise<SnapshotResult> {
     const file = process.env.SNAPSHOT_FILE;
     let raw: string;
     if (url) {
-      const res = await fetch(url, { next: { revalidate: 300 } });
+      // A good file is cached for 5 minutes. A failure is never cached: it is retried straight away.
+      let res = await fetch(url, { next: { revalidate: 300 } });
+      if (!res.ok) res = await fetch(url, { cache: "no-store" });
       if (!res.ok) return { ok: false, error: `The data file could not be loaded (HTTP ${res.status}).` };
       raw = await res.text();
     } else if (file) {

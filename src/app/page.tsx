@@ -8,7 +8,8 @@ import { loadSnapshot } from "@/lib/data";
 import { lossRange, usd } from "@/lib/format";
 import Link from "next/link";
 
-export const revalidate = 300;
+// Rendered per request so a failed load is never frozen into the page. The data fetch itself is cached for 5 minutes.
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const now = new Date();

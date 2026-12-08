@@ -14,7 +14,7 @@ import { exitBrief } from "@/lib/exit-brief";
 import { ago, lossRange, pct, usd } from "@/lib/format";
 import type { CurvePoint, Snapshot, TokenSnapshot } from "@/lib/snapshot";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 const KINDS: ExitKind[] = ["market", "issuer_instant", "issuer_queued"];
 
