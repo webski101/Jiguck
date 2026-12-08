@@ -1,4 +1,4 @@
-import { getJson } from "@/lib/http";
+import { getJson, HttpError } from "@/lib/http";
 
 const BASE = "https://pro-api.coingecko.com/api/v3";
 
@@ -9,6 +9,16 @@ function headers(): Record<string, string> {
 }
 
 const get = <T>(path: string) => getJson<T>(`${BASE}${path}`, { headers: headers() });
+
+/** A 404 from CoinGecko means "no data for this token", which is an answer, not an outage. */
+async function orNotFound<T>(p: Promise<T>, whenMissing: T): Promise<T> {
+  try {
+    return await p;
+  } catch (e) {
+    if (e instanceof HttpError && e.status === 404) return whenMissing;
+    throw e;
+  }
+}
 
 export interface CgOnchainToken {
   address: string;
@@ -70,8 +80,11 @@ export interface PriceHistory {
 }
 
 export async function priceHistory(mint: string, days = 90): Promise<PriceHistory | null> {
-  const r = await get<{ prices?: [number, number][] }>(
-    `/coins/solana/contract/${mint}/market_chart?vs_currency=usd&days=${days}&interval=daily`,
+  const r = await orNotFound(
+    get<{ prices?: [number, number][] }>(
+      `/coins/solana/contract/${mint}/market_chart?vs_currency=usd&days=${days}&interval=daily`,
+    ),
+    {},
   );
   const p = (r.prices ?? []).filter((x) => Number.isFinite(x[1]) && x[1] > 0);
   if (p.length < 2) return null;
@@ -105,8 +118,11 @@ export interface PoolSummary {
 }
 
 export async function topPools(mint: string): Promise<PoolSummary[]> {
-  const r = await get<{ data?: { attributes: Record<string, any>; relationships?: any }[] }>(
-    `/onchain/networks/solana/tokens/${mint}/pools?page=1`,
+  const r = await orNotFound(
+    get<{ data?: { attributes: Record<string, any>; relationships?: any }[] }>(
+      `/onchain/networks/solana/tokens/${mint}/pools?page=1`,
+    ),
+    {},
   );
   return (r.data ?? []).slice(0, 8).map((d) => ({
     address: d.attributes.address,
@@ -127,8 +143,11 @@ export interface TickerSummary {
 
 /** Exchange tickers with depth where the token is listed outside Solana. */
 export async function tickers(coinId: string): Promise<TickerSummary[]> {
-  const r = await get<{ tickers?: Record<string, any>[] }>(
-    `/coins/${coinId}/tickers?depth=true&order=volume_desc&include_exchange_logo=false`,
+  const r = await orNotFound(
+    get<{ tickers?: Record<string, any>[] }>(
+      `/coins/${coinId}/tickers?depth=true&order=volume_desc&include_exchange_logo=false`,
+    ),
+    {},
   );
   return (r.tickers ?? []).slice(0, 6).map((t) => ({
     exchange: t.market?.name ?? "?",
