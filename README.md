@@ -12,7 +12,11 @@ Built for the Long Tail: a CoinGecko API Hackathon on Solana, **Analytics track*
 
 > **Kamino only for now. More lenders coming.** Other lenders may accept the same token, so total selling pressure could be higher than shown. A wallet with no Kamino position may still have lending exposure elsewhere.
 
-> **Status:** work in progress during the hackathon. Built and tested: the data collector, exit engine and labels, the overview, the token page and the wallet view ("What backs my deposit"). Next: history and alerts, if time allows. See `docs/DAY1_FINDINGS.md` for the measurements behind the design and `docs/DECISIONS.md` for the choices made.
+**Live demo:** https://jiguck.vercel.app
+
+![Overview](docs/screenshots/overview.png)
+
+> **Status:** work in progress during the hackathon. Built and tested: the data collector, exit engine and labels, the overview (cards and table), the token page with its loss-by-size chart and the wallet view ("What backs my deposit"). Next: history and alerts, if time allows. See `docs/DAY1_FINDINGS.md` for the measurements behind the design and `docs/DECISIONS.md` for the choices made.
 
 ## What the labels mean
 
@@ -33,6 +37,10 @@ Rules the code enforces (see `tests/label.test.ts`):
 - In a market with several collateral types, the market's debt is **not** assigned to one token. It is shown, and coverage is marked not attributable.
 - Quotes move within minutes, so each check takes repeated samples, the worst one decides the label, and the range is shown.
 - The product never says "unsellable", "insolvent" or "unsafe". A quote is an estimate at one moment.
+
+### Why so much is UNKNOWN
+
+On 8 Dec 2026 about $602M of the $773M tracked was UNKNOWN. That is on purpose. Some issuers publish no redemption limit or delay (OnRe's queue, Hastra, Maple), and for dSOL, dfdvSOL and nOPAL the price sources disagree with each other. Guessing in either direction would be wrong, so Jiguck says it cannot tell and shows why. The review is in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## How Coingecko API is used
 
@@ -74,7 +82,9 @@ More Solana lenders are coming. Each lender sits behind one adapter interface (`
 ```bash
 npm install
 cp .env.example .env.local        # add COINGECKO_API_KEY; optional SOLANA_RPC_URL
+                                  # SNAPSHOT_URL is prefilled with the public data branch, so the app runs without a key
 npm test                          # engine, labels, attribution, collector logic
+npm run dev                       # http://localhost:3000
 npx tsx scripts/collect.ts --samples=2 --out=out/snapshot.json
 ```
 

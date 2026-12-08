@@ -35,7 +35,8 @@ export function SummaryStrip({ tokens }: { tokens: TokenSnapshot[] }) {
           <p className="big num">{usd(total)}</p>
         </div>
         <p className="muted small" style={{ maxWidth: "38ch" }}>
-          {tokens.length} tokens, split by how they can be turned into cash. UNKNOWN means not enough data, not danger.
+          {tokens.length} tokens, split by how they can be turned into cash. UNKNOWN means not enough data, not danger. It stays UNKNOWN when an
+          issuer publishes no redemption limit or when price sources disagree, because a guess could be wrong either way.
         </p>
       </div>
       <div className="stackbar" role="img" aria-label={ORDER.map((l) => `${l} ${Math.round((sums[l].usd / total) * 100)}%`).join(", ")}>
