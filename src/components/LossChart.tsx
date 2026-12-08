@@ -81,7 +81,7 @@ export function LossChart({ series, stressUsd }: { series: ChartSeries[]; stress
     setHover(best);
   }
 
-  const tipLeft = hx === null ? 0 : Math.min(Math.max(X(hx), 90), w - 90);
+  const tipLeft = hx === null ? 0 : Math.min(Math.max(X(hx), 105), w - 105);
 
   return (
     <div className="chart" ref={box}>
