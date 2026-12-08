@@ -344,3 +344,16 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; line-height: 1.2; font-weight: 650; }
   * { transition: none !important; scroll-behavior: auto !important; }
   .card:hover { transform: none; }
 }
+
+/* chart series swatches */
+.bg1 { background: var(--accent); }
+.bg2 { background: var(--accent-2); }
+.spark { width: 100%; height: 84px; color: var(--accent); }
+
+/* wallet page */
+.position { margin-top: 14px; }
+.position header { display: grid; gap: 2px; }
+.position h4 { font-size: 0.9rem; margin-top: 6px; }
+.position section { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tag .avatar { flex: none; }
+.position + p, .grid + p { margin-top: 12px; }

@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
+import { Icon } from "@/components/Icon";
 import { LabelChip } from "@/components/LabelChip";
+import { LossChart } from "@/components/LossChart";
+import type { ChartSeries } from "@/components/LossChart";
 import { Sparkline } from "@/components/Sparkline";
 import { StatusBar } from "@/components/StatusBar";
+import { EXIT_ICON } from "@/components/TokenCard";
+import { TokenAvatar } from "@/components/TokenAvatar";
 import { CONFIG } from "@/config/jiguck";
-import { BOUND_NOTE, COVERAGE_BANNER, COVERAGE_LABEL_NOTE, EXIT_EXPLANATION, LABEL_DEFINITION, LABEL_TITLE, STRESS_EXPLANATION } from "@/lib/copy";
+import { BOUND_NOTE, COVERAGE_LABEL_NOTE, EXIT_EXPLANATION, LABEL_DEFINITION, LABEL_TITLE, STRESS_EXPLANATION } from "@/lib/copy";
 import { findToken } from "@/lib/data";
 import { EXIT_NAME } from "@/lib/engine/label";
 import type { ExitKind } from "@/lib/engine/types";
@@ -54,6 +59,9 @@ function Extra({ extra }: { extra: Record<string, any> | undefined }) {
   );
 }
 
+const toPoints = (curve: CurvePoint[]) =>
+  curve.map((p) => ({ x: p.sizeUsd, lo: p.lossMin, hi: p.lossMax, noRoute: p.lossMax === null && p.noRoute > 0 }));
+
 export default async function TokenPage({ params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
   const now = new Date();
@@ -62,9 +70,8 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
   return (
     <main className="wrap">
       <nav className="crumbs">
-        <Link href="/">← All collateral</Link>
+        <Link href="/"><Icon name="back" /> All collateral</Link>
       </nav>
-      <p className="banner" role="note">{COVERAGE_BANNER}</p>
 
       {!r.ok ? (
         <p className="alert alert-bad" role="alert">
@@ -86,54 +93,77 @@ function Body({ t, snapshot, stale, now }: { t: TokenSnapshot; snapshot: Snapsho
   // CoinGecko's ticker list also contains Solana pools named by raw mint addresses. Those are not exchange listings.
   const exchangeTickers = t.tickers.filter((k) => !/[A-Za-z0-9]{25,}/.test(k.pair));
 
+  const series: ChartSeries[] = [
+    { id: "market", name: "Market (Jupiter)", tone: "s1" as const, points: toPoints(t.exits.market.curve) },
+    { id: "issuer", name: "Issuer, instant", tone: "s2" as const, points: toPoints(t.exits.issuer_instant.curve) },
+  ].filter((s) => s.points.length > 0);
+
+  const stressMarket = t.exits.market.curve.find((p) => p.isStress);
+
   return (
     <>
-      <header className="hero">
-        <div className="card-head">
+      <header className="t-hero">
+        <div className="row">
+          <TokenAvatar symbol={t.symbol} size="lg" />
           <div>
             <h1>{t.symbol}</h1>
             <p className="muted small">{usd(t.suppliedUsd)} supplied as collateral on Kamino</p>
           </div>
           {a && (
-            <div className="chip-wrap">
+            <div className="chip-wrap" style={{ marginLeft: "auto" }}>
               <LabelChip label={a.label} />
-              <span className="muted tiny">{LABEL_TITLE[a.label]}</span>
+              <span className="tiny">{LABEL_TITLE[a.label]}</span>
             </div>
           )}
         </div>
         {a ? (
           <>
-            <p className="why">{a.reasons[0]?.detail}</p>
+            <p className="why" style={{ fontSize: "1.05rem" }}>{a.reasons[0]?.detail}</p>
             <p className="muted small">{LABEL_DEFINITION[a.label]}</p>
             {a.bounded && <p className="muted small">{BOUND_NOTE}</p>}
-            <p className="muted small">{COVERAGE_LABEL_NOTE}</p>
+            <p className="tiny">{COVERAGE_LABEL_NOTE}</p>
           </>
         ) : (
           <p className="muted">Liquid reserve: shown for market depth only, so it has no label.</p>
         )}
       </header>
 
+      <div className="kpis" style={{ marginTop: 12 }}>
+        <div className="kpi">
+          <span className="k">Stress amount</span>
+          <span className="v num">{t.stressUsd === null ? "n/a" : usd(t.stressUsd)}</span>
+          <span className="s">{t.stressUsd === null ? "Cannot be computed" : t.stressIsUpperBound ? `25% of at most ${usd(debt)}` : `25% of ${usd(debt)} debt`}</span>
+        </div>
+        <div className="kpi">
+          <span className="k">Market sale at stress</span>
+          <span className="v num">{stressMarket ? curveCell(stressMarket) : "n/a"}</span>
+          <span className="s">loss, via Jupiter</span>
+        </div>
+        <div className="kpi">
+          <span className="k">24h volume</span>
+          <span className="v num">{t.onchain ? usd(t.onchain.volume24hUsd) : "n/a"}</span>
+          <span className="s">{t.stressDaysOfVolume !== null ? `stress = ${t.stressDaysOfVolume.toFixed(1)} days of it` : "on Solana"}</span>
+        </div>
+        <div className="kpi">
+          <span className="k">90-day drawdown</span>
+          <span className="v num">{t.history ? pct(t.history.maxDrawdown) : "n/a"}</span>
+          <span className="s">{t.history ? `worst day ${pct(t.history.worstDayFall)}` : "no CoinGecko history"}</span>
+        </div>
+      </div>
+
       <StatusBar snapshot={snapshot} stale={stale} now={now} />
 
-      <section className="panel">
-        <h2>Stress amount</h2>
-        <p>
-          {t.stressUsd === null ? "Cannot be computed for this token." : (
-            <>
-              <strong>{usd(t.stressUsd)}</strong>{" "}
-              <span className="muted">
-                {t.stressIsUpperBound ? `(25% of the most debt it could back, ${usd(debt)})` : `(25% of the ${usd(debt)} of debt it backs)`}
-              </span>
-            </>
-          )}
+      <section className="panel" aria-labelledby="curve-h">
+        <h2 id="curve-h">Loss when selling, by size</h2>
+        <p className="panel-sub">
+          How much value is lost selling this much at once. The dashed line is the stress amount. {STRESS_EXPLANATION}
         </p>
-        <p className="muted small">{STRESS_EXPLANATION}</p>
-        <p className="muted small">{t.attribution.note}</p>
+        <LossChart series={series} stressUsd={t.stressUsd} />
       </section>
 
-      <section className="panel">
-        <h2>Three ways to turn it into cash</h2>
-        <p className="muted small">{EXIT_EXPLANATION.note}</p>
+      <section className="panel" aria-labelledby="exits-h">
+        <h2 id="exits-h">Three ways to turn it into cash</h2>
+        <p className="panel-sub">{EXIT_EXPLANATION.note}</p>
         <div className="exit-grid">
           {KINDS.map((k) => {
             const d = t.exits[k];
@@ -141,7 +171,10 @@ function Body({ t, snapshot, stale, now }: { t: TokenSnapshot; snapshot: Snapsho
             const brief = sum ? exitBrief(k, sum) : null;
             return (
               <article key={k} className="exit-card">
-                <h3>{EXIT_NAME[k]}</h3>
+                <h3>
+                  <span className="ico"><Icon name={EXIT_ICON[k]} /></span>
+                  {EXIT_NAME[k]}
+                </h3>
                 <p className="muted small">{EXIT_EXPLANATION[k]}</p>
                 {brief && <p className={`why tone-text-${brief.tone}`}>{brief.text}</p>}
                 {d.curve.length > 0 && (
@@ -149,7 +182,7 @@ function Body({ t, snapshot, stale, now }: { t: TokenSnapshot; snapshot: Snapsho
                     <thead>
                       <tr>
                         <th scope="col">Sale size</th>
-                        <th scope="col">Loss (range of samples)</th>
+                        <th scope="col">Loss</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -164,7 +197,7 @@ function Body({ t, snapshot, stale, now }: { t: TokenSnapshot; snapshot: Snapsho
                 )}
                 <Extra extra={d.extra as Record<string, any> | undefined} />
                 {d.check.note && <p className="muted small">{d.check.note}</p>}
-                <p className="muted tiny">
+                <p className="tiny">
                   {d.check.sampleCount} samples · checked {ago(d.check.checkedAt, now)}
                   {d.check.sourceUrl && (
                     <>
@@ -179,40 +212,33 @@ function Body({ t, snapshot, stale, now }: { t: TokenSnapshot; snapshot: Snapsho
         </div>
       </section>
 
-      <section className="panel">
-        <h2>Prices</h2>
-        <dl className="facts">
-          <dt>CoinGecko onchain</dt>
-          <dd>{t.reference.coingeckoOnchain?.toPrecision(5) ?? "not available"}</dd>
-          <dt>CoinGecko coin price</dt>
-          <dd>{t.reference.coingeckoSimple?.toPrecision(5) ?? "not available"}</dd>
-          <dt>Jupiter implied</dt>
-          <dd>{t.reference.jupiterImplied?.toPrecision(5) ?? "not available"}</dd>
-        </dl>
+      <section className="panel" aria-labelledby="price-h">
+        <h2 id="price-h">Price</h2>
+        <div className="kpis">
+          <div className="kpi"><span className="k">CoinGecko onchain</span><span className="v num">{t.reference.coingeckoOnchain?.toPrecision(5) ?? "n/a"}</span></div>
+          <div className="kpi"><span className="k">CoinGecko coin</span><span className="v num">{t.reference.coingeckoSimple?.toPrecision(5) ?? "n/a"}</span></div>
+          <div className="kpi"><span className="k">Jupiter implied</span><span className="v num">{t.reference.jupiterImplied?.toPrecision(5) ?? "n/a"}</span></div>
+        </div>
         {t.reference.note && <p className="muted small">{t.reference.note}</p>}
         {t.history ? (
           <>
             <Sparkline series={t.history.series} label={`${t.symbol} price, last ${t.history.days} days`} />
-            <p className="muted small">
-              Last {t.history.days} days: deepest fall from a peak {pct(t.history.maxDrawdown)}, worst single day {pct(t.history.worstDayFall)}.
-            </p>
+            <p className="tiny">Last {t.history.days} days, daily closes from CoinGecko.</p>
           </>
         ) : (
           <p className="muted small">No price history from CoinGecko for this token.</p>
         )}
       </section>
 
-      <section className="panel">
-        <h2>Where it is traded on Solana</h2>
+      <section className="panel" aria-labelledby="pools-h">
+        <h2 id="pools-h">Where it is traded on Solana</h2>
         {t.onchain && (
-          <p className="muted small">
-            24h volume {usd(t.onchain.volume24hUsd)}
-            {t.stressDaysOfVolume !== null && <> · the stress amount is {t.stressDaysOfVolume.toFixed(1)} days of that volume</>}. Pool size
-            is shown for context only; sale cost comes from quotes.
+          <p className="panel-sub">
+            Pool size is shown for context only; the cost of a sale comes from quotes.
           </p>
         )}
         {t.pools.length > 0 ? (
-          <div className="scroll-x">
+          <div className="table-card scroll-x" style={{ marginTop: 0 }}>
             <table className="reserve-table">
               <thead>
                 <tr>
@@ -252,15 +278,15 @@ function Body({ t, snapshot, stale, now }: { t: TokenSnapshot; snapshot: Snapsho
         )}
       </section>
 
-      <section className="panel">
-        <h2>Kamino markets that accept it</h2>
-        <div className="scroll-x">
+      <section className="panel" aria-labelledby="markets-h">
+        <h2 id="markets-h">Kamino markets that accept it</h2>
+        <div className="table-card scroll-x" style={{ marginTop: 0 }}>
           <table className="reserve-table">
             <thead>
               <tr>
                 <th scope="col">Market</th>
                 <th scope="col">Token supplied</th>
-                <th scope="col">Share of market collateral</th>
+                <th scope="col">Share of collateral</th>
                 <th scope="col">Market debt</th>
                 <th scope="col">Debt assigned</th>
               </tr>
@@ -278,9 +304,7 @@ function Body({ t, snapshot, stale, now }: { t: TokenSnapshot; snapshot: Snapsho
             </tbody>
           </table>
         </div>
-        <p className="muted small">
-          Where a market holds several collateral types, its debt is not assigned to one token.
-        </p>
+        <p className="tiny">{t.attribution.note} Where a market holds several collateral types, its debt is not assigned to one token.</p>
       </section>
 
       {t.issuerNotes && t.issuerNotes.links.length > 0 && (

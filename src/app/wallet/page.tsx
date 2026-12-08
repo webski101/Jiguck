@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ConnectWallet } from "@/components/ConnectWallet";
 import { Footer } from "@/components/Footer";
 import { LabelChip } from "@/components/LabelChip";
+import { Icon } from "@/components/Icon";
 import { StatusBar } from "@/components/StatusBar";
+import { TokenAvatar } from "@/components/TokenAvatar";
 import { BACKING_EXPLANATION, COVERAGE_BANNER, EXAMPLE_WALLET, WALLET_COVERAGE_NOTE } from "@/lib/copy";
 import { loadSnapshot } from "@/lib/data";
 import { isSolanaAddress } from "@/lib/address";
@@ -21,12 +23,14 @@ function TokenTag({ mint, symbol, index }: { mint: string; symbol: string; index
   if (v.kind === "assessed") {
     return (
       <span className="tag">
-        <Link href={`/token/${mint}`}>{v.symbol}</Link> <LabelChip label={v.label} />
+        <TokenAvatar symbol={v.symbol} size="sm" />
+        <Link href={`/token/${mint}`}>{v.symbol}</Link> <LabelChip label={v.label} small />
       </span>
     );
   }
   return (
     <span className="tag">
+      <TokenAvatar symbol={symbol} size="sm" />
       {symbol}{" "}
       <span className="muted tiny">{v.kind === "reserve" ? "Liquid reserve, no label" : "Not assessed (under $10M or not covered)"}</span>
     </span>
@@ -66,10 +70,10 @@ function Collateral({ list, index }: { list: Parameters<typeof materialCollatera
 function PositionCard({ p, index }: { p: WalletPosition; index: TokenIndex }) {
   const borrower = p.borrows.length > 0;
   return (
-    <article className="card">
+    <article className="panel position">
       <header>
         <h3 className="sym">{p.title}</h3>
-        <p className="muted small">{p.kind === "vault" ? "Kamino vault deposit" : borrower ? "Borrowing on Kamino" : "Lending on Kamino"}</p>
+        <p className="panel-sub">{p.kind === "vault" ? "Kamino vault deposit" : borrower ? "Borrowing on Kamino" : "Lending on Kamino"}</p>
       </header>
 
       <dl className="facts">
@@ -133,28 +137,27 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   return (
     <main className="wrap">
       <nav className="crumbs">
-        <Link href="/">← All collateral</Link>
+        <Link href="/"><Icon name="back" /> All collateral</Link>
       </nav>
       <header className="hero">
-        <p className="brand">Jiguck</p>
-        <h1>What backs my deposit</h1>
+        <p className="eyebrow"><Icon name="wallet" /> My deposit</p>
+        <h1>What <em>backs</em> my deposit</h1>
         <p className="lede">Paste a Solana address, or connect a wallet, to see what stands behind the money it has in Kamino.</p>
-        <p className="banner" role="note">{COVERAGE_BANNER}</p>
-        <p className="muted small">{WALLET_COVERAGE_NOTE}</p>
+        <p className="muted small" role="note">{COVERAGE_BANNER} {WALLET_COVERAGE_NOTE}</p>
       </header>
 
       <form method="get" action="/wallet" className="wallet-form">
         <label htmlFor="address" className="muted small">Wallet address</label>
         <input id="address" name="address" defaultValue={address} placeholder="Paste a Solana address" autoComplete="off" spellCheck={false} />
         <div className="row">
-          <button type="submit" className="btn">Show what backs it</button>
+          <button type="submit" className="btn btn-primary">Show what backs it</button>
           <Link className="btn btn-ghost" href={`/wallet?address=${EXAMPLE_WALLET}`}>Try an example wallet</Link>
         </div>
       </form>
       <ConnectWallet />
 
       {address !== "" && !valid && (
-        <p className="alert alert-bad" role="alert">That does not look like a Solana address. Check it and try again.</p>
+        <p className="alert alert-bad" role="alert"><Icon name="alert" /> That does not look like a Solana address. Check it and try again.</p>
       )}
 
       {lookup && !lookup.ok && (
