@@ -85,6 +85,7 @@ export function assessToken(input: TokenInput, config: Config = CONFIG): Assessm
     input.stress.attributedDebtUsd !== null && input.stress.method !== "not_attributable"
       ? input.stress.attributedDebtUsd * config.stressFraction
       : null;
+  const bounded = stressUsd !== null && input.stress.method === "upper_bound";
 
   // Of the instant exits that took the full amount, the better one. Never summed.
   const filling = (["market", "issuer_instant"] as const)
@@ -96,10 +97,12 @@ export function assessToken(input: TokenInput, config: Config = CONFIG): Assessm
   const result = (label: Assessment["label"], reasons: Reason[]): Assessment => ({
     label,
     stressUsd,
+    bounded,
     reasons,
     exits,
     bestInstant,
   });
+  const boundReason: Reason = { code: "bound_covers", detail: BOUND_COVERS_TEXT };
 
   // 1. Without a stress amount or a trustworthy price there is nothing to judge.
   if (stressUsd === null) {
@@ -138,6 +141,7 @@ export function assessToken(input: TokenInput, config: Config = CONFIG): Assessm
         kind: bestInstant.kind,
         detail: `An instant exit took the stress amount at ${pct(bestInstant.maxLoss)} loss or less.`,
       },
+      ...(bounded ? [boundReason] : []),
     ]);
   }
   if (bestInstant && bestInstant.maxLoss <= config.yellowMaxLoss) {
@@ -147,6 +151,7 @@ export function assessToken(input: TokenInput, config: Config = CONFIG): Assessm
         kind: bestInstant.kind,
         detail: `The best instant exit took the stress amount at up to ${pct(bestInstant.maxLoss)} loss.`,
       },
+      ...(bounded ? [boundReason] : []),
     ]);
   }
   const queued = exits.issuer_queued;
@@ -157,6 +162,7 @@ export function assessToken(input: TokenInput, config: Config = CONFIG): Assessm
         kind: "issuer_queued",
         detail: "Only a queued redemption covers the stress amount.",
       },
+      ...(bounded ? [boundReason] : []),
     ]);
   }
 
@@ -176,6 +182,15 @@ export function assessToken(input: TokenInput, config: Config = CONFIG): Assessm
       })),
     );
   }
+  if (bounded) {
+    // The stress amount is a ceiling. Failing at the ceiling says nothing about the real, smaller debt.
+    return result("UNKNOWN", [
+      {
+        code: "bound_not_covered",
+        detail: BOUND_NOT_COVERED_TEXT,
+      },
+    ]);
+  }
   return result("RED", [
     {
       code: "no_exit_covers",
@@ -183,6 +198,11 @@ export function assessToken(input: TokenInput, config: Config = CONFIG): Assessm
     },
   ]);
 }
+
+export const BOUND_COVERS_TEXT =
+  "Covered even if this token backed the most debt it could possibly back in a shared market. The debt it actually backs cannot be attributed.";
+export const BOUND_NOT_COVERED_TEXT =
+  "The maximum possible stress amount was not covered, but the debt this token actually backs cannot be attributed and may be much smaller, so this is not shown as red.";
 
 export const EXIT_NAME: Record<ExitKind, string> = {
   market: "Market (Jupiter)",

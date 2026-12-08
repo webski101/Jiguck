@@ -13,6 +13,9 @@ export const COVERAGE_LABEL_NOTE =
 export const WALLET_COVERAGE_NOTE =
   "Deposits with other lenders are not shown yet. Finding no Kamino position does not mean this wallet has no lending exposure.";
 
+export const BOUND_NOTE =
+  "This market backs its debt with several collateral types, so the debt behind this token cannot be attributed. The label uses the most it could possibly back, and says so.";
+
 export const QUOTE_NOTE =
   "A quote is an estimate at one moment. It can change within minutes.";
 

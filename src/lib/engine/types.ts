@@ -39,10 +39,15 @@ export interface ExitCheck {
 export type AttributionMethod =
   | "positions" // computed from individual positions
   | "single_collateral_market" // the token is almost all of the market's collateral
+  | "upper_bound" // debt not attributable; this is the most the token could possibly back
   | "not_attributable";
 
 export interface Stress {
-  /** Debt this token backs, in USD, or null when it cannot be attributed. */
+  /**
+   * Debt this token backs, in USD, or null when it cannot be attributed. With
+   * method "upper_bound" it is the MOST the token could back, never an estimate
+   * of what it does back.
+   */
   attributedDebtUsd: number | null;
   method: AttributionMethod;
 }
@@ -68,7 +73,9 @@ export type ReasonCode =
   | "instant_green"
   | "instant_yellow"
   | "queued_covers"
-  | "no_exit_covers";
+  | "no_exit_covers"
+  | "bound_covers"
+  | "bound_not_covered";
 
 export interface Reason {
   code: ReasonCode;
@@ -89,6 +96,8 @@ export interface ExitSummary {
 export interface Assessment {
   label: Label;
   stressUsd: number | null;
+  /** True when the stress amount is a worst-case bound, not the attributed debt. */
+  bounded: boolean;
   reasons: Reason[];
   exits: Record<ExitKind, ExitSummary>;
   /**

@@ -55,9 +55,11 @@ export interface TokenSnapshot {
   decimals: number | null;
   suppliedUsd: number;
   markets: MarketExposure[];
-  attribution: { method: string; debtUsd: number | null; note: string };
+  attribution: { method: string; debtUsd: number | null; upperBoundDebtUsd: number | null; note: string };
   reference: ReferencePrices;
   stressUsd: number | null;
+  /** True when stressUsd is a worst-case bound (25% of the most debt the token could back), not attributed debt. */
+  stressIsUpperBound: boolean;
   exits: Record<ExitKind, ExitDetail>;
   /** null for liquid reserves, which are not judged. */
   assessment: Assessment | null;

@@ -114,7 +114,16 @@ export async function runCollector(opts: RunOptions): Promise<Snapshot> {
 
     const reference = referencePrices(cgTok?.priceUsd ?? null, cgSimple, jupPrice);
     const attr = attributeDebt(t.mint, markets);
-    const stressUsd = !isLiquid && attr.debtUsd !== null ? attr.debtUsd * CONFIG.stressFraction : null;
+    // Exact attributed debt when we have it; otherwise the worst-case bound, which the engine labels as such.
+    const stressDebt: { attributedDebtUsd: number | null; method: import("@/lib/engine/types").AttributionMethod } =
+      isLiquid
+        ? { attributedDebtUsd: null, method: "not_attributable" }
+        : attr.debtUsd !== null
+          ? { attributedDebtUsd: attr.debtUsd, method: attr.method }
+          : attr.upperBoundDebtUsd !== null
+            ? { attributedDebtUsd: attr.upperBoundDebtUsd, method: "upper_bound" }
+            : { attributedDebtUsd: null, method: "not_attributable" };
+    const stressUsd = stressDebt.attributedDebtUsd !== null ? stressDebt.attributedDebtUsd * CONFIG.stressFraction : null;
 
     const exposure: MarketExposure[] = attr.exposures.map((e) => ({
       marketId: e.marketId,
@@ -191,7 +200,7 @@ export async function runCollector(opts: RunOptions): Promise<Snapshot> {
       ? null
       : assessToken({
           now: new Date(),
-          stress: { attributedDebtUsd: attr.debtUsd, method: attr.method },
+          stress: stressDebt,
           referencePrice: { status: reference.status, note: reference.note },
           market: marketCheck,
           issuerInstant: instantCheck,
@@ -210,9 +219,10 @@ export async function runCollector(opts: RunOptions): Promise<Snapshot> {
       decimals: dec,
       suppliedUsd: t.suppliedUsd,
       markets: exposure,
-      attribution: { method: attr.method, debtUsd: attr.debtUsd, note: attr.note },
+      attribution: { method: attr.method, debtUsd: attr.debtUsd, upperBoundDebtUsd: attr.upperBoundDebtUsd, note: attr.note },
       reference,
       stressUsd,
+      stressIsUpperBound: stressDebt.method === "upper_bound",
       exits,
       assessment,
       history,

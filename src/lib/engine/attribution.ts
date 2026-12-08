@@ -21,6 +21,12 @@ export interface ExposureResult {
 export interface Attribution {
   method: AttributionMethod;
   debtUsd: number | null;
+  /**
+   * The most debt the token could possibly back across its markets: exact where
+   * attributable, otherwise the smaller of the market's debt and the token's own
+   * collateral value there (a loan cannot exceed its collateral). Never an estimate.
+   */
+  upperBoundDebtUsd: number | null;
   exposures: ExposureResult[];
   note: string;
 }
@@ -53,13 +59,19 @@ export function attributeDebt(mint: string, markets: MarketView[], config: Confi
   }
 
   if (exposures.length === 0) {
-    return { method: "not_attributable", debtUsd: null, exposures, note: "No market with a material position in this token." };
+    return { method: "not_attributable", debtUsd: null, upperBoundDebtUsd: null, exposures, note: "No market with a material position in this token." };
   }
   const blocked = exposures.filter((e) => !e.attributable);
   if (blocked.length > 0) {
+    const bound = exposures.reduce(
+      (sum, e) =>
+        sum + (e.attributable ? e.marketDebtUsd * e.collateralShare : Math.min(e.marketDebtUsd, e.tokenSuppliedUsd)),
+      0,
+    );
     return {
       method: "not_attributable",
       debtUsd: null,
+      upperBoundDebtUsd: bound,
       exposures,
       note: `In ${blocked.map((b) => b.name).join(", ")} the market's debt is backed by several collateral types, so it cannot be assigned to this token.`,
     };
@@ -68,6 +80,7 @@ export function attributeDebt(mint: string, markets: MarketView[], config: Confi
   return {
     method: "single_collateral_market",
     debtUsd: debt,
+    upperBoundDebtUsd: debt,
     exposures,
     note: `Almost all collateral in ${exposures.map((e) => e.name).join(", ")} is this token, so the market's debt is assigned to it in proportion to its collateral share.`,
   };

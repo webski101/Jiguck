@@ -306,6 +306,65 @@ describe("summarizeExit", () => {
   });
 });
 
+describe("worst-case bound (shared market, debt not attributable)", () => {
+  const bound = { attributedDebtUsd: 40_000_000, method: "upper_bound" as const };
+
+  it("stress amount is 25% of the bound and the result is marked bounded", () => {
+    const a = assessToken(input({ stress: bound, market: ok("market", [0.01, 0.02]) }));
+    expect(a.stressUsd).toBe(10_000_000);
+    expect(a.bounded).toBe(true);
+  });
+
+  it("GREEN when even the maximum possible stress is covered, and says so", () => {
+    const a = assessToken(input({ stress: bound, market: ok("market", [0.01, 0.02]) }));
+    expect(a.label).toBe("GREEN");
+    expect(a.reasons.map((r) => r.code)).toContain("bound_covers");
+  });
+
+  it("YELLOW at the bound, including via a queued exit that covers it", () => {
+    expect(assessToken(input({ stress: bound, market: ok("market", [0.08, 0.1]) })).label).toBe("YELLOW");
+    const q = assessToken(
+      input({
+        stress: bound,
+        market: ok("market", [null, null]),
+        issuerInstant: na("issuer_instant"),
+        issuerQueued: ok("issuer_queued", [0.01, 0.01]),
+      }),
+    );
+    expect(q.label).toBe("YELLOW");
+    expect(q.reasons.map((r) => r.code)).toContain("bound_covers");
+  });
+
+  it("failing at the ceiling is UNKNOWN, never RED: the real debt may be smaller", () => {
+    const resolved = {
+      market: ok("market", [0.4, 0.5]),
+      issuerInstant: na("issuer_instant"),
+      issuerQueued: na("issuer_queued"),
+    };
+    const bounded = assessToken(input({ stress: bound, ...resolved }));
+    expect(bounded.label).toBe("UNKNOWN");
+    expect(bounded.reasons[0].code).toBe("bound_not_covered");
+    // the same measurements against an attributed debt ARE red
+    const exact = assessToken(
+      input({ stress: { attributedDebtUsd: 40_000_000, method: "positions" }, ...resolved }),
+    );
+    expect(exact.label).toBe("RED");
+    expect(exact.bounded).toBe(false);
+  });
+
+  it("all the usual UNKNOWN causes still apply under a bound", () => {
+    expect(assessToken(input({ stress: bound })).label).toBe("UNKNOWN");
+    expect(
+      assessToken(input({ stress: bound, referencePrice: { status: "conflict" }, market: ok("market", [0, 0]) })).label,
+    ).toBe("UNKNOWN");
+    expect(assessToken(input({ stress: bound, market: ok("market", [0.01]) })).label).toBe("UNKNOWN"); // too few samples
+  });
+
+  it("an exact attribution is never marked bounded", () => {
+    expect(assessToken(input({ market: ok("market", [0, 0]) })).bounded).toBe(false);
+  });
+});
+
 describe("wording", () => {
   it("never uses banned words in labels, definitions or reasons", () => {
     const outputs: string[] = [
@@ -320,6 +379,13 @@ describe("wording", () => {
       input({ stress: { attributedDebtUsd: null, method: "not_attributable" } }),
       input({ referencePrice: { status: "missing" } }),
       input({ referencePrice: { status: "conflict" } }),
+      input({ stress: { attributedDebtUsd: 40_000_000, method: "upper_bound" }, market: ok("market", [0.01, 0.01]) }),
+      input({
+        stress: { attributedDebtUsd: 40_000_000, method: "upper_bound" },
+        market: ok("market", [0.5, 0.6]),
+        issuerInstant: na("issuer_instant"),
+        issuerQueued: na("issuer_queued"),
+      }),
     ];
     for (const s of scenarios) outputs.push(...assessToken(s).reasons.map((r) => r.detail));
     for (const text of outputs)
