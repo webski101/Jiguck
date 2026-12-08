@@ -194,10 +194,22 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; line-height: 1.2; font-weight: 650; }
 .filters input:checked + label { background: var(--text); color: var(--bg); border-color: var(--text); }
 .filters input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
 .filters label span { opacity: 0.6; margin-left: 4px; font-weight: 500; }
-.filters:has(#f-green:checked) + .grid .card:not([data-label="GREEN"]),
-.filters:has(#f-yellow:checked) + .grid .card:not([data-label="YELLOW"]),
-.filters:has(#f-red:checked) + .grid .card:not([data-label="RED"]),
-.filters:has(#f-unknown:checked) + .grid .card:not([data-label="UNKNOWN"]) { display: none; }
+.results:has(#f-green:checked) :is(.card, .dense tbody tr):not([data-label="GREEN"]),
+.results:has(#f-yellow:checked) :is(.card, .dense tbody tr):not([data-label="YELLOW"]),
+.results:has(#f-red:checked) :is(.card, .dense tbody tr):not([data-label="RED"]),
+.results:has(#f-unknown:checked) :is(.card, .dense tbody tr):not([data-label="UNKNOWN"]) { display: none; }
+.results:has(#v-table:checked) .grid { display: none; }
+.results:not(:has(#v-table:checked)) .tbl { display: none; }
+.toolbar { display: flex; gap: 10px 16px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.views { margin-left: auto; }
+.dense th, .dense td { padding: 10px 12px; }
+.dense .tok { display: inline-flex; gap: 10px; align-items: center; color: var(--text); }
+.dense td.lbl, .dense th:nth-child(2) { text-align: left; }
+.dense tbody tr[data-label="GREEN"] th:first-child { box-shadow: inset 3px 0 0 var(--green-solid); }
+.dense tbody tr[data-label="YELLOW"] th:first-child { box-shadow: inset 3px 0 0 var(--yellow-solid); }
+.dense tbody tr[data-label="RED"] th:first-child { box-shadow: inset 3px 0 0 var(--red-solid); }
+.dense td.l-good { color: var(--green); } .dense td.l-warn { color: var(--yellow); } .dense td.l-bad { color: var(--red); } .dense td.l-none { color: var(--text-3); }
+.tbl { margin-top: 14px; }
 
 /* ----------------------------------------------------------------- cards */
 .grid { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 14px; }

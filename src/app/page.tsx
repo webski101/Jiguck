@@ -6,6 +6,7 @@ import { StatusBar } from "@/components/StatusBar";
 import { SummaryStrip } from "@/components/SummaryStrip";
 import { TokenAvatar } from "@/components/TokenAvatar";
 import { TokenCard } from "@/components/TokenCard";
+import { TokenTable } from "@/components/TokenTable";
 import { CONFIG } from "@/config/jiguck";
 import { loadSnapshot } from "@/lib/data";
 import type { Label } from "@/lib/engine/types";
@@ -57,21 +58,32 @@ export default async function Home() {
             <div className="section-head">
               <h2 id="collateral-h">Collateral with {usd(CONFIG.minCollateralUsd, 0)} or more on Kamino</h2>
             </div>
-            <div className="filters" role="radiogroup" aria-label="Filter by label">
-              {FILTERS.map((f, i) => (
-                <span key={f.id} style={{ display: "contents" }}>
-                  <input type="radio" name="f" id={`f-${f.id}`} defaultChecked={i === 0} />
-                  <label htmlFor={`f-${f.id}`}>
-                    {f.text}
-                    <span>{count(f.label)}</span>
-                  </label>
-                </span>
-              ))}
-            </div>
-            <div className="grid">
-              {tokens.map((t) => (
-                <TokenCard key={t.mint} t={t} now={now} />
-              ))}
+            <div className="results">
+              <div className="toolbar">
+                <div className="filters" role="radiogroup" aria-label="Filter by label">
+                  {FILTERS.map((f, i) => (
+                    <span key={f.id} style={{ display: "contents" }}>
+                      <input type="radio" name="f" id={`f-${f.id}`} defaultChecked={i === 0} />
+                      <label htmlFor={`f-${f.id}`}>
+                        {f.text}
+                        <span>{count(f.label)}</span>
+                      </label>
+                    </span>
+                  ))}
+                </div>
+                <div className="filters views" role="radiogroup" aria-label="Choose a view">
+                  <input type="radio" name="v" id="v-cards" defaultChecked />
+                  <label htmlFor="v-cards">Cards</label>
+                  <input type="radio" name="v" id="v-table" />
+                  <label htmlFor="v-table">Table</label>
+                </div>
+              </div>
+              <div className="grid">
+                {tokens.map((t) => (
+                  <TokenCard key={t.mint} t={t} now={now} />
+                ))}
+              </div>
+              <TokenTable tokens={tokens} />
             </div>
           </section>
 
