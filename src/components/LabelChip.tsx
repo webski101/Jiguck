@@ -1,11 +1,15 @@
 import type { Label } from "@/lib/engine/types";
 import { LABEL_TITLE } from "@/lib/copy";
+import { Icon } from "./Icon";
+import type { IconName } from "./Icon";
 
-/** Colour is never the only signal: the label name is always written out. */
-export function LabelChip({ label }: { label: Label }) {
+const ICON: Record<Label, IconName> = { GREEN: "check", YELLOW: "alert", RED: "x", UNKNOWN: "help" };
+
+/** Colour is never the only signal: each label has its own icon, and the name is always written out. */
+export function LabelChip({ label, small = false }: { label: Label; small?: boolean }) {
   return (
-    <span className={`chip chip-${label.toLowerCase()}`} title={LABEL_TITLE[label]}>
-      <span className="chip-dot" aria-hidden="true" />
+    <span className={`chip chip-${label.toLowerCase()}${small ? " chip-sm" : ""}`} title={LABEL_TITLE[label]}>
+      <Icon name={ICON[label]} />
       {label}
     </span>
   );

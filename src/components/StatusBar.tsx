@@ -5,11 +5,14 @@ import type { Snapshot } from "@/lib/snapshot";
 export function StatusBar({ snapshot, stale, now }: { snapshot: Snapshot; stale: boolean; now: Date }) {
   const failed = snapshot.sources.filter((s) => !s.ok);
   return (
-    <section className="status" aria-label="Data status">
-      <p>
-        Data collected <strong>{ago(snapshot.generatedAt, now)}</strong>
-        <span className="muted"> · refreshed hourly, never quoted live per visitor</span>
-      </p>
+    <section aria-label="Data status">
+      <div className="status">
+        <span className="pill">
+          <span className={`live-dot${stale ? " stale" : ""}`} aria-hidden="true" />
+          Data collected <strong>{ago(snapshot.generatedAt, now)}</strong>
+        </span>
+        <span className="pill">Refreshed hourly. Never quoted live per visitor.</span>
+      </div>
       {stale && (
         <p className="alert alert-warn" role="status">
           This data is older than {CONFIG.maxCheckAgeMs / 3_600_000} hours, so labels are shown as UNKNOWN until it is refreshed.
