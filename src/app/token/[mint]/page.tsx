@@ -13,6 +13,9 @@ import { TokenAvatar } from "@/components/TokenAvatar";
 import { CONFIG } from "@/config/jiguck";
 import { BOUND_NOTE, COVERAGE_LABEL_NOTE, EXIT_EXPLANATION, LABEL_DEFINITION, LABEL_TITLE, STRESS_EXPLANATION } from "@/lib/copy";
 import { findToken } from "@/lib/data";
+import { detectChanges, describeChange, timeline } from "@/lib/history";
+import { loadHistory } from "@/lib/history-data";
+import type { HistoryResult } from "@/lib/history-data";
 import { EXIT_NAME } from "@/lib/engine/label";
 import type { ExitKind } from "@/lib/engine/types";
 import { exitBrief } from "@/lib/exit-brief";
@@ -66,6 +69,7 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
   const { mint } = await params;
   const now = new Date();
   const r = await findToken(mint);
+  const hist = await loadHistory();
 
   return (
     <main className="wrap">
@@ -80,14 +84,14 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
       ) : !r.token ? (
         notFound()
       ) : (
-        <Body t={r.token} snapshot={r.snapshot} stale={r.stale} now={now} />
+        <Body t={r.token} snapshot={r.snapshot} stale={r.stale} now={now} hist={hist} />
       )}
       <Footer />
     </main>
   );
 }
 
-function Body({ t, snapshot, stale, now }: { t: TokenSnapshot; snapshot: Snapshot; stale: boolean; now: Date }) {
+function Body({ t, snapshot, stale, now, hist }: { t: TokenSnapshot; snapshot: Snapshot; stale: boolean; now: Date; hist: HistoryResult }) {
   const a = t.assessment;
   const debt = t.stressUsd === null ? null : t.stressUsd / CONFIG.stressFraction;
   // CoinGecko's ticker list also contains Solana pools named by raw mint addresses. Those are not exchange listings.
@@ -210,6 +214,46 @@ function Body({ t, snapshot, stale, now }: { t: TokenSnapshot; snapshot: Snapsho
             );
           })}
         </div>
+      </section>
+
+      <section className="panel" aria-labelledby="hist-h">
+        <h2 id="hist-h">Label history</h2>
+        {!hist.ok ? (
+          <p className="muted small">History is unavailable right now. {hist.error}</p>
+        ) : !hist.history ? (
+          <p className="muted small">History has not started yet. It begins at the first hourly check after this feature was added; nothing earlier is guessed.</p>
+        ) : (
+          (() => {
+            const tl = timeline(hist.history, t.mint);
+            const mine = detectChanges(hist.history).filter((c) => c.mint === t.mint);
+            if (tl.length === 0) return <p className="muted small">No checks recorded for this token yet.</p>;
+            return (
+              <>
+                <div className="strip" role="img" aria-label={`Label for each hourly check, oldest first. ${tl.length} checks. Latest: ${tl[tl.length - 1].label}.`}>
+                  {tl.map((x) => (
+                    <i key={x.t} className={`s-${x.label}`} title={`${new Date(x.t).toUTCString().slice(5, 22)} UTC: ${x.label}`} />
+                  ))}
+                </div>
+                <p className="tiny">
+                  {tl.length} hourly check{tl.length === 1 ? "" : "s"}, oldest on the left. Green, yellow, red and grey are GREEN, YELLOW, RED and UNKNOWN. A missed hour is a gap, not a guess.
+                </p>
+                {mine.length === 0 ? (
+                  <p className="muted small">The label has not changed since the record began.</p>
+                ) : (
+                  <ul className="changes">
+                    {mine.map((c) => (
+                      <li key={c.confirmedAt} data-direction={c.direction} className="plain">
+                        <p className="muted small">{describeChange(c)}</p>
+                        <div className="tiny muted">{ago(c.confirmedAt, now)}</div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="tiny"><Link href="/changes">All changes and the alert feed</Link></p>
+              </>
+            );
+          })()
+        )}
       </section>
 
       <section className="panel" aria-labelledby="price-h">

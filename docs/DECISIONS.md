@@ -27,3 +27,11 @@ Checked why ten tokens ($602M of $773M) are UNKNOWN, using the live snapshot.
 - **Not looked at (cbBTC, MSOL).** MSOL has an instant unstake pool that could be read from the chain; it is about 2% of the tracked total. cbBTC redemption is custodial.
 
 Consequence: most of the UNKNOWN value is UNKNOWN for reasons that more work will not remove. The product says so on screen rather than guessing.
+
+## History and alerts (8 Dec)
+
+- History is one compact record per hourly run in `data/history.json` on the data branch (30 days, about 0.5 MB at most). No backfill: past labels cannot be reconstructed honestly, so the page says history starts at the first run that wrote it.
+- A label change counts only after two runs in a row show the new label, to stop one noisy Jupiter quote from raising an alert. Cost: an alert arrives about an hour after the first sign.
+- Changes involving UNKNOWN are "data changes", worded as what the data shows. They are never called better or worse, and never use "unsafe".
+- Alerts are an Atom feed (no accounts, no cost, nothing to sign) plus an optional webhook the owner enables with a secret. The app itself stores nothing about visitors.
+- A history failure in the workflow must never block the snapshot, so the step is allowed to fail.

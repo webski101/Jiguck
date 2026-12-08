@@ -12,6 +12,7 @@ export function NavLinks() {
     <nav className="nav" aria-label="Main">
       {item("/", "Overview", path === "/" || path.startsWith("/token"))}
       {item("/wallet", "My deposit", path.startsWith("/wallet"))}
+      {item("/changes", "Changes", path.startsWith("/changes"))}
     </nav>
   );
 }

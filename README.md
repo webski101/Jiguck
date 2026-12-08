@@ -16,7 +16,7 @@ Built for the Long Tail: a CoinGecko API Hackathon on Solana, **Analytics track*
 
 ![Overview](docs/screenshots/overview.png)
 
-> **Status:** work in progress during the hackathon. Built and tested: the data collector, exit engine and labels, the overview (cards and table), the token page with its loss-by-size chart and the wallet view ("What backs my deposit"). Next: history and alerts, if time allows. See `docs/DAY1_FINDINGS.md` for the measurements behind the design and `docs/DECISIONS.md` for the choices made.
+> **Status:** work in progress during the hackathon. Built and tested: the data collector, exit engine and labels, the overview (cards and table), the token page with its loss-by-size chart, the wallet view ("What backs my deposit") and history and alerts. See `docs/DAY1_FINDINGS.md` for the measurements behind the design and `docs/DECISIONS.md` for the choices made.
 
 ## What the labels mean
 
@@ -72,6 +72,15 @@ Data provided by [CoinGecko](https://www.coingecko.com/en/api).
 
 - **Bidwall** ([jaypopat/bidwall](https://github.com/jaypopat/bidwall)) targets the same problem from the supply side: credit funds lock funded, fixed-price bids that buy collateral inside a Kamino liquidation. Its README describes a hackathon prototype running on a local mainnet fork and offline replays, not deployed to mainnet. Jiguck supplies no liquidity and executes nothing. It is a read-only monitor that measures the exits that exist today and shows each one separately with its source.
 - **Philidor** and **Webacy** rate vault risk. We have not reviewed them in detail, so we make no comparison beyond that: Jiguck does not score vaults, it measures how collateral can be sold.
+
+## History and alerts
+
+Each hourly run also appends one compact record (label, worst market loss at the stress amount, supplied value, stress amount, per token) to `data/history.json` on the `data` branch, kept for 30 days. Nothing is backfilled: history starts at the first run that wrote it, and a missed hour is a gap.
+
+- **Token page:** a strip with one block per check, coloured by label, and the changes for that token.
+- **[/changes](https://jiguck.vercel.app/changes):** every confirmed label change, plus an **Atom feed** (`/changes/feed.xml`) that works in any feed reader. No accounts, nothing to sign.
+- **A change is only reported once the new label shows in two runs in a row**, so one noisy quote does not raise an alert. A change involving UNKNOWN is described as a change in what the data shows, never as better or worse. Tests: `tests/history.test.ts`.
+- **Optional push alerts:** set a repository secret `ALERT_WEBHOOK_URL` (a Discord or Slack incoming webhook) and the hourly workflow posts each newly confirmed change. Without the secret nothing is posted.
 
 ## Roadmap
 
