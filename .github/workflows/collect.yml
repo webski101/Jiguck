@@ -1,0 +1,57 @@
+name: collect
+
+# Hourly snapshot of exit data. The app reads data/latest.json from the `data` branch;
+# visitors never trigger live quotes. Needs repository secrets:
+#   COINGECKO_API_KEY (required), SOLANA_RPC_URL (optional; public RPC is used if empty)
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Do not publish anything if the engine's own tests fail.
+      - run: npm test
+
+      - name: Collect snapshot
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+        run: npx tsx scripts/collect.ts --samples=2 --out=out/snapshot.json
+
+      - name: Publish to data branch
+        run: |
+          set -euo pipefail
+          git config user.name "jiguck-collector"
+          git config user.email "collector@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch origin data
+            git worktree add ../data-branch data
+          else
+            git worktree add --orphan -b data ../data-branch
+          fi
+          mkdir -p ../data-branch/data
+          cp out/snapshot.json ../data-branch/data/latest.json
+          cd ../data-branch
+          git add data/latest.json
+          git commit -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "nothing to commit"; exit 0; }
+          git push origin data

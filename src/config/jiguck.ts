@@ -37,6 +37,8 @@ export const CONFIG = {
    * share of the market's collateral value. Otherwise coverage is not attributable.
    */
   singleCollateralMinShare: 0.98,
+  /** A market only counts as an exposure of a token when the token has at least this much USD supplied there. */
+  minMarketExposureUsd: 100_000,
 
   /** Tokens shown in the separate "Liquid reserves" group, not the main list. */
   liquidReserveSymbols: ["SOL", "USDC", "USDG", "PYUSD"],
