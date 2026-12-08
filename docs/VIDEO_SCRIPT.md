@@ -1,4 +1,8 @@
-# Video script (3 minutes or less)
+# Demo video
+
+**Finished cut: [`docs/demo/jiguck-demo.mp4`](demo/jiguck-demo.mp4)** (2:40, 1080p, voiceover and captions). It is a scripted tour of the app's production build running on the real collected data of 8 Dec 2026: the spoken numbers were read from that snapshot, not typed in. The on-screen cursor, highlights and captions are overlays added for the recording; the app itself is unchanged. Re-record it on the final day if the data has changed shape, or record your own voice over the script below.
+
+## Script (3 minutes or less)
 
 Record the live site, https://jiguck.vercel.app, on a phone-sized window first and then desktop. Read the numbers off the screen on the day; do not read the ones below, they will have moved.
 
