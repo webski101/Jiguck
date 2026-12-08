@@ -48,3 +48,9 @@ export const EXIT_EXPLANATION = {
 
 /** Wording that must never appear in the product. */
 export const BANNED_WORDS = ["unsellable", "insolvent", "unsafe"] as const;
+
+/** A real address with an open Kamino position, offered as a one-tap example on the wallet page. */
+export const EXAMPLE_WALLET = "4XvHhosuVKrufgY3edMppi1xdimuocn3UqUWvtMu15Wp";
+
+export const BACKING_EXPLANATION =
+  "Funds you lend are lent to borrowers, who post collateral. If loans go bad, that collateral has to be sold. These are the collateral types the market accepts, largest first. It is not a split of the debt: debt in a market with several collateral types is not assigned to one token.";

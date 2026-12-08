@@ -25,6 +25,9 @@ export default async function Home() {
           into cash. For each token, here is how it can actually be sold, and how much of that is possible now.
         </p>
         <p className="banner" role="note">{COVERAGE_BANNER}</p>
+        <p>
+          <Link className="btn" href="/wallet">What backs my deposit?</Link>
+        </p>
       </header>
 
       {!r.ok ? (

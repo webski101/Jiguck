@@ -117,3 +117,18 @@ h2 { font-size: 1.15rem; margin: 22px 0 12px; }
 @media (min-width: 760px) { .exit-grid { grid-template-columns: repeat(3, 1fr); } }
 .panel, .panel > *, .exit-card, .exit-card > * { min-width: 0; }
 .panel p, .exit-card p { overflow-wrap: anywhere; }
+
+/* Wallet page */
+.wallet-form { display: grid; gap: 8px; margin: 14px 0 6px; }
+.wallet-form input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; min-width: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 10px 14px; border-radius: 8px; border: 1px solid #3a4a63; background: #1c2a40; color: var(--text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn:hover { background: #22334d; }
+.btn-ghost { background: transparent; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.connect { display: grid; gap: 4px; margin: 8px 0 14px; justify-items: start; }
+.legs { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
+.tag { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.card section { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.card h4 { font-size: 0.95rem; margin: 0; }
+.panel + .grid { margin-top: 18px; }
