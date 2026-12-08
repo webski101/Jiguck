@@ -37,9 +37,16 @@ function Extra({ extra }: { extra: Record<string, any> | undefined }) {
   if (!extra) return null;
   const peak = extra.peakProceeds;
   const s = extra.state;
-  if (!peak && !s) return null;
+  const pool: number[] | undefined = Array.isArray(extra.poolCapacityUsd) ? extra.poolCapacityUsd : undefined;
+  if (!peak && !s && !(pool && pool.length)) return null;
   return (
     <dl className="facts">
+      {pool && pool.length > 0 && (
+        <>
+          <dt>Cash the instant-unstake pool holds</dt>
+          <dd>about {usd(Math.min(...pool), 0)} of SOL</dd>
+        </>
+      )}
       {peak && (
         <>
           <dt>Most cash one sale can raise</dt>

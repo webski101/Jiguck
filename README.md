@@ -65,6 +65,7 @@ Data provided by [CoinGecko](https://www.coingecko.com/en/api).
 
 - **Mainnet reads.** Kamino reserves and debt (via Kamino's public API) and token decimals are read from Solana mainnet.
 - **On-chain issuer quote.** For OnRe's ONyc, the instant sell quote is read straight from the OnRe program (`quote_swap_sell`) by **simulating** the instruction on mainnet. The collector also reads the redemption vault balance, the pending redemption queue and the pricing-curve state from program accounts. Account layout comes from the program's public IDL.
+- **On-chain issuer pool for mSOL.** Marinade's instant-unstake pool is a program-derived account whose SOL balance is read from mainnet (seeds from the program's public source). On 8 Dec 2026 it held about 105 SOL (roughly $6k) against a $3.6M stress amount for mSOL, so that instant exit cannot take the stress amount. mSOL stays UNKNOWN because its delayed-unstake limits are not machine-checkable.
 - **Wallet view (read-only).** Connect a wallet or paste an address to see Kamino lend and vault positions and the collateral behind them. Nothing is signed.
 - **The app signs and sends nothing.** There is no key and no transaction-sending code. A test guards the OnRe client against ever sending.
 

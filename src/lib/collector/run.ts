@@ -12,7 +12,9 @@ import { OnreClient, ONYC_MINT } from "@/lib/sources/onre";
 import { sleep } from "@/lib/http";
 import { issuerFor } from "./issuers";
 import { measureMarket } from "./market";
+import { measureMarinade } from "./marinade-exit";
 import { measureOnre } from "./onre-exit";
+import { MSOL_MINT, WSOL_MINT, readSolLegLamports } from "@/lib/sources/marinade";
 
 export interface RunOptions {
   rpcUrl: string;
@@ -28,7 +30,7 @@ export async function runCollector(opts: RunOptions): Promise<Snapshot> {
   const t0 = Date.now();
   const log = opts.log ?? (() => {});
   const health = new Map<string, SourceHealth>(
-    ["Kamino", "CoinGecko", "Jupiter", "Solana RPC / OnRe"].map((n) => [n, { name: n, ok: true }]),
+    ["Kamino", "CoinGecko", "Jupiter", "Solana RPC / OnRe", "Solana RPC / Marinade"].map((n) => [n, { name: n, ok: true }]),
   );
   const fail = (name: string, e: unknown) => {
     const h = health.get(name)!;
@@ -182,6 +184,15 @@ export async function runCollector(opts: RunOptions): Promise<Snapshot> {
       queuedExtra = r.state
         ? { pendingRedemptionsOnyc: r.state.pendingRedemptionsOnyc, executedRedemptionsOnyc: r.state.executedRedemptionsOnyc, vaultUsdg: r.state.vaultUsdg, readAt: nowIso() }
         : undefined;
+    }
+
+    if (issuer.measuredInstant === "marinade" && t.mint === MSOL_MINT && !isLiquid) {
+      const solUsd = onchain.get(WSOL_MINT)?.priceUsd ?? simple.get(WSOL_MINT) ?? null;
+      const r = await measureMarinade(() => readSolLegLamports(opts.rpcUrl), solUsd, CONFIG.curveSizesUsd, stressUsd, opts.samples, 2_500);
+      if (r.check.status === "failed") fail("Solana RPC / Marinade", r.error);
+      instantCheck = r.check;
+      instantCurve = r.curve;
+      instantExtra = { poolCapacityUsd: r.capacityUsd, solUsd };
     }
 
     // CoinGecko extras: history, pools, tickers (best effort, never changes a label)

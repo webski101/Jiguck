@@ -24,7 +24,7 @@ Checked why ten tokens ($602M of $773M) are UNKNOWN, using the live snapshot.
 
 - **Price disagreements (dSOL, dfdvSOL, nOPAL; aSOL has no CoinGecko onchain price).** These are real disagreements between sources, not a mapping bug. For dSOL, CoinGecko's coin-level price is 128.9, its onchain price 68.05 and the Jupiter quote 72.43. The dSOL pools hold about $0.4M to $0.6M with zero 24h volume, so the onchain price may be stale. I could not settle which is right: Sanctum's API (the natural third reference for liquid staking tokens) is blocked from this sandbox, and the app has no way to read stake-pool rates yet. Decision: they stay UNKNOWN. A conflicting price is never resolved by picking the convenient one.
 - **Issuer exits that cannot be measured (ONyc queue, AUTO, PRIME, syrupUSDC).** The issuers describe redemptions that are request-based or completed off-chain, with no published limit or delay. Their label is UNKNOWN by design, not by lack of effort. ONyc's instant exit is measured and does not cover the stress amount; its queued exit is unquantified.
-- **Not looked at (cbBTC, MSOL).** MSOL has an instant unstake pool that could be read from the chain; it is about 2% of the tracked total. cbBTC redemption is custodial.
+- **cbBTC, MSOL.** MSOL's instant-unstake pool is now read from the chain (derived address from the program source, one balance read, no fee curve). On 8 Dec it held about 105 SOL, about $6k, against a $3.6M stress amount, so the instant exit cannot take it. MSOL stays UNKNOWN because its delayed-unstake exit is not machine-checkable. cbBTC redemption is custodial.
 
 Consequence: most of the UNKNOWN value is UNKNOWN for reasons that more work will not remove. The product says so on screen rather than guessing.
 

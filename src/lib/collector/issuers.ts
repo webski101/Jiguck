@@ -23,7 +23,7 @@ export interface IssuerEntry {
   queued: IssuerExit;
   links: { label: string; url: string }[];
   /** True when the instant exit is measured on-chain by this app. */
-  measuredInstant?: "onre";
+  measuredInstant?: "onre" | "marinade";
 }
 
 const NOT_LOOKED_AT: IssuerExit = {
@@ -52,6 +52,18 @@ export const ISSUERS: Record<string, IssuerEntry> = {
       { label: "OnRe: redemptions and onchain liquidity", url: ONRE_DOCS },
       { label: "OnRe Solana integration", url: "https://docs.onre.finance/technical-resources/onre-smart-contract-integration/solana" },
     ],
+  },
+
+  // MSOL: Marinade
+  mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So: {
+    name: "Marinade",
+    measuredInstant: "marinade",
+    instant: { status: "not_checked", note: "Measured from the SOL held by Marinade's instant-unstake pool." },
+    queued: {
+      status: "unquantified",
+      note: "Per Marinade's program source, a delayed unstake creates a ticket that can be claimed once the epoch ends. Limits and timing are not read from a machine-checkable source here.",
+    },
+    links: [{ label: "Marinade program source (liquid unstake pool)", url: "https://github.com/marinade-finance/liquid-staking-program" }],
   },
 
   // AUTO and PRIME: Hastra
