@@ -10,3 +10,10 @@
 ## Open (waiting on owner)
 2. Keyed RPC: Helius rejects header-injected keys (401), so dev uses the public RPC; owner sets `SOLANA_RPC_URL` in Vercel at deploy.
 3. Allow `developers.jup.ag` and `kamino.com` for docs checks.
+
+## Wallet view (8 Dec)
+
+- The demo address `4XvHhosuVKrufgY3edMppi1xdimuocn3UqUWvtMu15Wp` is a **borrower**, not a lender: about $573k of ONyc posted as collateral, about $378k of USDC borrowed, 66% loan to value against a 75% limit. The page therefore shows "Collateral you posted" for it. Lenders and vault depositors see "What backs your deposit" instead (tested with a USDG vault holder and an OnRe Market USDC lender).
+- Wallet reads are the one live call a visitor causes. They go to Kamino's public API only (never Jupiter), take about 3 seconds (one request per market, 8 at a time), are cached for a minute per address, and any failure is shown on screen.
+- Vault value = shares x Kamino's share price. Where a vault lends comes from Kamino's own allocations endpoint. Collateral lists show what a market accepts, not a split of its debt.
+- Positions under $1 are counted and left out, and the page says how many.

@@ -12,7 +12,7 @@ Built for the Long Tail: a CoinGecko API Hackathon on Solana, **Analytics track*
 
 > **Kamino only for now. More lenders coming.** Other lenders may accept the same token, so total selling pressure could be higher than shown. A wallet with no Kamino position may still have lending exposure elsewhere.
 
-> **Status:** work in progress during the hackathon. The data collector, exit engine and labels are built and tested; the web pages are being built. See `docs/DAY1_FINDINGS.md` for the measurements behind the design and `docs/DECISIONS.md` for the choices made.
+> **Status:** work in progress during the hackathon. Built and tested: the data collector, exit engine and labels, the overview, the token page and the wallet view ("What backs my deposit"). Next: history and alerts, if time allows. See `docs/DAY1_FINDINGS.md` for the measurements behind the design and `docs/DECISIONS.md` for the choices made.
 
 ## What the labels mean
 
@@ -43,7 +43,7 @@ CoinGecko is the reference layer every number is checked against. It uses the **
 | Reference price per token, and the cross-check against the market quote | `/onchain/networks/solana/tokens/multi/{addresses}`, `/simple/token_price/solana` |
 | Price history: how far has this token fallen before? (90 days, max drawdown, worst day) | `/coins/solana/contract/{address}/market_chart` |
 | Pools, liquidity and 24h volume: how many days of volume is this sale? | `/onchain/networks/solana/tokens/{address}/pools` and the multi-token volume |
-| Exchange tickers and depth where a token is also listed outside Solana | `/coins/{id}/tickers?depth=true` (`cost_to_move_down_usd`) |
+| Exchange tickers and depth where a token is also listed outside Solana (Solana pools that CoinGecko also lists as tickers are filtered out, because they are not exchange listings) | `/coins/{id}/tickers?depth=true` (`cost_to_move_down_usd`) |
 
 What CoinGecko data caught during testing (8 Dec 2026):
 
