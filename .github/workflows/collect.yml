@@ -56,7 +56,10 @@ jobs:
           ALERT_WEBHOOK_URL="${{ secrets.ALERT_WEBHOOK_URL }}" \
             npx tsx scripts/update-history.ts --snapshot=out/snapshot.json --history=../data-branch/data/history.json \
             || echo "History update failed; the snapshot is still published."
+          # The data branch holds only data. Tell Vercel not to build it (each snapshot push would otherwise fail a preview build).
+          printf '%s\n' '{' '  "$schema": "https://openapi.vercel.sh/vercel.json",' '  "git": { "deploymentEnabled": false },' '  "ignoreCommand": "exit 0"' '}' > ../data-branch/vercel.json
           cd ../data-branch
+          git add vercel.json
           git add data/latest.json data/history.json 2>/dev/null || git add data/latest.json
           git commit -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "nothing to commit"; exit 0; }
           git push origin data
