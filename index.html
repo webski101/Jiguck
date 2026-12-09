@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Proof Rush · pics or it didn't happen</title>
+<meta name="description" content="A WarioWare-style rush of 4-second poidh microgames. Snap the proof, land the kickflip, spot the fake, win the vote. Built for poidh bounty #1584.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Proof Rush">
+<meta property="og:title" content="Proof Rush · pics or it didn't happen">
+<meta property="og:description" content="4-second poidh microgames, some with your camera. Survive the rush and share your proof card. Built for poidh bounty #1584.">
+<meta property="og:url" content="https://proof-rush.vercel.app/">
+<meta property="og:image" content="https://proof-rush.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Proof Rush: Built for poidh bounty #1584, poidh.xyz/base/bounty/1584">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Proof Rush · pics or it didn't happen">
+<meta name="twitter:description" content="4-second poidh microgames, some with your camera. Built for poidh bounty #1584.">
+<meta name="twitter:image" content="https://proof-rush.vercel.app/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='14' width='56' height='42' rx='10' fill='%23ff3d2e' stroke='%2317131f' stroke-width='5'/%3E%3Crect x='12' y='7' width='20' height='10' rx='3' fill='%23ff3d2e' stroke='%2317131f' stroke-width='5'/%3E%3Ccircle cx='32' cy='35' r='13' fill='%23fff' stroke='%2317131f' stroke-width='5'/%3E%3Cpath d='M26 35l4 5 8-9' fill='none' stroke='%2317131f' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<canvas id="game" aria-label="Proof Rush game"></canvas>
+
+<button id="mute" class="icon-btn" aria-label="Mute sound" aria-pressed="false">
+  <svg class="on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" stroke="#17131f" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#17131f" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <svg class="off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" stroke="#17131f" stroke-width="2" stroke-linejoin="round"/><path d="M16 9l6 6M22 9l-6 6" stroke="#ff3d2e" stroke-width="2.6" stroke-linecap="round"/></svg>
+</button>
+
+<section id="title" class="screen">
+  <div class="panel title-panel">
+    <svg class="logo" viewBox="0 0 320 150" role="img" aria-label="Proof Rush logo">
+      <g transform="rotate(-4 160 75)">
+        <g stroke="#17131f" stroke-width="6" stroke-linecap="round"><path d="M18 34h30M12 50h36M18 66h30"/></g>
+        <rect x="64" y="22" width="92" height="64" rx="14" fill="#17131f"/>
+        <rect x="58" y="16" width="92" height="64" rx="14" fill="#ff3d2e" stroke="#17131f" stroke-width="5"/>
+        <rect x="70" y="5" width="30" height="14" rx="4" fill="#ff3d2e" stroke="#17131f" stroke-width="5"/>
+        <rect x="124" y="24" width="15" height="9" rx="3" fill="#ffd23f" stroke="#17131f" stroke-width="3"/>
+        <circle cx="104" cy="50" r="22" fill="#fff" stroke="#17131f" stroke-width="5"/>
+        <circle cx="104" cy="50" r="14" fill="#17131f"/>
+        <path d="M97 50l5 6 10-12" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="72" cy="30" r="4.5" fill="#ffd23f"/>
+        <text x="166" y="50" font-size="40" font-weight="900" fill="#ffd23f" stroke="#17131f" stroke-width="9" paint-order="stroke" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">PROOF</text>
+        <text x="166" y="90" font-size="40" font-weight="900" fill="#fff" stroke="#17131f" stroke-width="9" paint-order="stroke" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">RUSH</text>
+        <text x="20" y="136" font-size="21" font-weight="900" fill="#fff" stroke="#17131f" stroke-width="6" paint-order="stroke" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">pics or it didn’t happen.</text>
+      </g>
+    </svg>
+
+    <div class="btns">
+      <button id="play" class="btn big yellow">PLAY</button>
+      <button id="daily" class="btn big white">DAILY RUN <small id="daily-date"></small></button>
+    </div>
+    <div class="bests"><span>best <b id="best-classic">0</b></span><span>today’s daily <b id="best-daily">0</b></span></div>
+
+    <ul class="howto">
+      <li><b>4-second</b> poidh microgames. Read the prompt, do the thing.</li>
+      <li>Lose a round, lose a <b>claim ticket</b>. 4 tickets per run.</li>
+      <li>Boss every 8 rounds. It gets faster.</li>
+    </ul>
+    <p class="note">📷 Some rounds can use your camera, only if you tap “Enable camera”. Frames are checked on your device. Nothing is uploaded.</p>
+
+    <a class="bounty-link" href="https://poidh.xyz/base/bounty/1584" target="_blank" rel="noopener">Built for poidh bounty #1584 ↗<span>poidh.xyz/base/bounty/1584</span></a>
+  </div>
+  <div class="ticker" aria-label="Open poidh bounties">
+    <span id="ticker-tag" class="tag">…</span>
+    <div class="ticker-view"><div id="ticker-track" class="ticker-track"></div></div>
+  </div>
+</section>
+
+<section id="gate" class="screen hidden">
+  <div class="panel gate-panel">
+    <h2>Camera round!</h2>
+    <p>This one wants a real pic: point your camera at the thing it asks for.</p>
+    <p class="note">Video stays on your device. We only read the average colour of a small box. Nothing is uploaded or saved, except the snapshot on your own proof card.</p>
+    <button id="gate-enable" class="btn big yellow">Enable camera</button>
+    <button id="gate-skip" class="btn white">Skip camera rounds</button>
+    <p id="gate-msg" class="dim" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="pause" class="screen hidden">
+  <div class="panel gate-panel">
+    <h2>Paused</h2>
+    <button id="resume" class="btn big yellow">Resume</button>
+  </div>
+</section>
+
+<section id="over" class="screen hidden">
+  <div class="panel over-panel">
+    <h1 class="didnt">IT DIDN’T HAPPEN</h1>
+    <div class="over-stats">
+      <div><small>score</small><b id="over-score">0</b></div>
+      <div><small>rounds</small><b id="over-rounds">0</b></div>
+    </div>
+    <p class="over-sub"><span id="over-best"></span> · <span id="over-mode"></span></p>
+    <button id="again" class="btn big yellow">PLAY AGAIN</button>
+    <div id="card-wrap" class="card-wrap loading"><img id="card-img" alt="Your Proof Rush proof card"></div>
+    <div class="btns row">
+      <button id="share" class="btn white">Share card</button>
+      <button id="download" class="btn white">Download</button>
+    </div>
+    <button id="menu" class="btn ghost">Menu</button>
+    <a class="bounty-link" href="https://poidh.xyz/base/bounty/1584" target="_blank" rel="noopener">Built for poidh bounty #1584 ↗<span>poidh.xyz/base/bounty/1584</span></a>
+  </div>
+</section>
+
+<noscript><p class="noscript">Proof Rush needs JavaScript. Pics or it didn’t happen.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Source for og.png (1200x630). Rendered by scripts/make-og.cjs with Playwright. Uses the game's own art code. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#ff3d2e}canvas{display:block}</style></head>
+<body><canvas id="c" width="1200" height="630"></canvas>
+<script type="module">
+import { PAL, text, label, box, dots, stamp, rr } from '../src/engine.js';
+import { drawLogoMark, drawSkater, drawCat, drawUFO, drawCoin, drawAvatar } from '../src/art.js';
+const g = document.getElementById('c').getContext('2d');
+dots(g, 0, 0, 1200, 630, PAL.red, '#e0301f', 30, 5);
+// left: title block
+drawLogoMark(g, 160, 120, 1.15, 0.3);
+text(g, 'PROOF', 300, 100, 96, PAL.yellow, { align: 'left', stroke: 16 });
+text(g, 'RUSH', 300, 190, 96, PAL.white, { align: 'left', stroke: 16 });
+text(g, 'pics or it didn’t happen.', 70, 290, 44, PAL.white, { align: 'left', stroke: 10 });
+label(g, '4-second poidh microgames · camera rounds · proof cards', 72, 345, 23, PAL.ink, 'left', 800);
+// bounty banner (the required text + URL)
+box(g, 60, 400, 660, 170, 24, PAL.ink, 0, 0);
+box(g, 52, 392, 660, 170, 24, PAL.yellow, 6, 0);
+label(g, 'Built for poidh bounty #1584', 382, 445, 40, PAL.ink, 'center', 900);
+box(g, 80, 485, 604, 56, 14, PAL.white, 4);
+label(g, 'poidh.xyz/base/bounty/1584', 382, 514, 34, PAL.ink, 'center', 900);
+// right: a claim card with the cast
+g.save(); g.translate(950, 320); g.rotate(0.05);
+box(g, -200, -250, 400, 500, 28, PAL.white, 7, 14);
+g.save(); rr(g, -200, -250, 400, 70, 28); g.clip(); g.fillStyle = PAL.ink; g.fillRect(-200, -250, 400, 70); g.restore();
+label(g, 'claim #1584', -175, -215, 26, PAL.white, 'left', 900);
+label(g, '0.05 ETH', 175, -215, 26, PAL.yellow, 'right', 900);
+g.save(); rr(g, -175, -160, 350, 250, 14); g.clip();
+g.fillStyle = PAL.sky; g.fillRect(-175, -160, 350, 250);
+g.fillStyle = '#c9bfae'; g.fillRect(-175, 40, 350, 60);
+drawUFO(g, 95, -100, 0.9, 0.2); drawCat(g, -95, 30, 1.0, 0.4, PAL.orange); drawSkater(g, 40, 50, 1.25, { crouch: 0.3, t: 0.4 });
+g.restore(); g.lineWidth = 5; g.strokeStyle = PAL.ink; rr(g, -175, -160, 350, 250, 14); g.stroke();
+for (let i = 0; i < 3; i++) drawAvatar(g, -110 + i * 70, 150, 26, i, 1);
+drawCoin(g, 130, 150, 26, 0);
+stamp(g, 'ACCEPTED', 0, 205, 34, PAL.green, -0.1);
+g.restore();
+document.title = 'ready';
+</script></body></html>
